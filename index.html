@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 언제 볼까?</title>
+<meta name="description" content="되는 시간을 다 골라주세요. 각자 있는 곳 시간으로 보여요.">
+<meta property="og:title" content="우리 언제 볼까?">
+<meta property="og:description" content="되는 시간을 다 골라주세요. 각자 있는 곳 시간으로 보여요.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--ink:#17263d;--sub:#5a6980;--line:#dbe3ec;--bg:#f4f7fa;--card:#fff;--pick:#ffb62e;--night:#edf1f7;--blue:#2459c4;--r:12px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:680px;margin:0 auto;padding:24px 14px 120px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}
+h2{font-size:18px;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0}
+.sub{color:var(--sub);font-size:14px}
+.clocks{display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.clock{padding:9px 4px;text-align:center;background:#ffe7b3}
+.clock.dark{background:#24395c;color:#fff}
+.clock b{display:block;font-size:15px;white-space:nowrap}
+.clock span{font-size:12px;white-space:nowrap}
+.note{background:#fff3d6;border-radius:var(--r);padding:10px 14px;font-size:14px;margin-bottom:16px}
+.note.err{background:#fde4e1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin-bottom:16px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+input,select{width:100%;height:46px;border:1px solid #b9c5d3;border-radius:9px;background:#fff;padding:0 12px;font-size:16px}
+.field{margin-bottom:14px}
+.btn{min-height:46px;border-radius:9px;border:1px solid #b9c5d3;background:#fff;padding:8px 16px;font-weight:600}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.full{width:100%}
+.link{border:0;background:none;color:var(--blue);text-decoration:underline;padding:8px 4px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:none;height:48px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.weeknav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.weeknav b{font-size:17px}
+.weeknav .btn{width:46px;padding:0;font-size:20px}
+.grid{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr));gap:2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.head,.hour{border:0;background:var(--bg);padding:0;font-size:12px;color:var(--sub)}
+.head{position:sticky;top:0;z-index:2;height:46px;line-height:1.3}
+.head b{display:block;font-size:14px;color:var(--ink)}
+.head.sun,.head.sun b{color:#c33a2c}.head.sat,.head.sat b{color:var(--blue)}
+.hour{text-align:right;padding-right:6px;white-space:nowrap}
+.cell{height:36px;border:0;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);padding:0;font-size:13px;font-weight:700;touch-action:pan-y}
+.cell.night{background:var(--night)}
+.cell:disabled{background:transparent;box-shadow:none;cursor:default}
+.cell.on{background:var(--pick);box-shadow:none}
+.cell.sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar>div{max-width:652px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar .btn{min-width:116px}
+.rank{list-style:none;margin:0;padding:0}
+.rank li+li{border-top:1px solid var(--line)}
+.rank button{width:100%;text-align:left;border:0;background:none;padding:12px 0;display:flex;gap:12px;align-items:flex-start}
+.badge{flex:none;min-width:52px;text-align:center;background:var(--pick);border-radius:7px;font-weight:700;font-size:14px;padding:3px 6px}
+.zones{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
+.zones span:nth-child(odd){color:var(--sub)}
+.zones .kr{font-weight:700;font-size:16px;color:var(--ink)!important}
+.who{margin:12px 0;font-size:15px}
+.who dt{font-weight:700;margin-top:8px}.who dd{margin:0}
+#detail{scroll-margin-top:12px;border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <div class="clocks" id="clocks" aria-label="지역별 지금 시각"></div>
+  <p class="note" id="note" role="status" hidden></p>
+
+  <section class="card" id="join">
+    <form id="joinForm">
+      <div class="field"><label for="name">이름이나 별명</label><input id="name" maxlength="20" autocomplete="off" required></div>
+      <div id="dup" class="note" hidden></div>
+      <button class="btn main full" id="joinBtn">시간 고르기</button>
+    </form>
+    <p class="sub" style="margin-top:10px">링크를 아는 사람은 이름과 고른 시간을 볼 수 있어요.</p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabMine" aria-controls="mine">내 시간 고르기</button>
+    <button role="tab" id="tabAll" aria-controls="all">다 같이 되는 시간</button>
+  </div>
+
+  <div class="field" id="tzField"><label for="tz">어디 시간으로 볼까요?</label><select id="tz"></select></div>
+
+  <section id="mine" role="tabpanel" aria-labelledby="tabMine">
+    <div class="row between"><h2 id="hello" style="margin:0"></h2><button class="link" id="rename">다른 이름으로 하기</button></div>
+    <p class="sub">되는 시간을 모두 눌러주세요. 꾹 누른 채 끌면 여러 칸이 한 번에 골라져요. 날짜나 시각을 누르면 그 줄 전체가 골라져요.</p>
+    <div class="weeknav"><button class="btn" data-week="-1" aria-label="이전 주">‹</button><b class="weeklabel"></b><button class="btn" data-week="1" aria-label="다음 주">›</button></div>
+    <div class="grid" id="gridMine"></div>
+    <button class="btn full" id="repeat" style="margin-top:14px">이 주에 고른 시간을 다음 주들에도 추가</button>
+  </section>
+
+  <section id="all" role="tabpanel" aria-labelledby="tabAll">
+    <p id="people" style="margin-bottom:14px"></p>
+    <div class="card" id="rankCard"><h2>가장 많이 모이는 시간</h2><ol class="rank" id="rank"></ol></div>
+    <div class="card" id="detail" hidden tabindex="-1"></div>
+    <p class="sub">숫자는 되는 사람 수예요. 칸을 누르면 누가 되는지 나와요.</p>
+    <div class="weeknav"><button class="btn" data-week="-1" aria-label="이전 주">‹</button><b class="weeklabel"></b><button class="btn" data-week="1" aria-label="다음 주">›</button></div>
+    <div class="grid" id="gridAll"></div>
+  </section>
+</main>
+<div class="bar" id="bar"><div><span id="count" aria-live="polite"></span><button class="btn main" id="save">저장하기</button></div></div>
+
+<script src="config.js"></script>
+<script type="module">
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const cfg = typeof firebaseConfig === "undefined" ? {} : firebaseConfig;
+const M = typeof meeting === "undefined" ? { id: "demo", title: "우리 언제 볼까?", start: "2026-12-31", days: 31 } : meeting;
+const configBroken = typeof meeting === "undefined";
+const live = !!(cfg.apiKey && cfg.projectId);
+
+/* ---------- 시간 계산: 모든 칸은 '1970년부터 센 UTC 시간 번호' 하나로 저장 ---------- */
+const HOUR = 3600e3;
+const FIRST = Date.parse(M.start + "T00:00:00+09:00") / HOUR;
+const LAST = FIRST + M.days * 24;
+const nowSlot = () => Math.ceil(Date.now() / HOUR);
+const usable = s => s >= FIRST && s < LAST && s >= nowSlot();
+const DOW = "일월화수목금토";
+const ZONES = [["Asia/Seoul", "한국"], ["America/New_York", "동부"], ["America/Chicago", "중부"], ["America/Los_Angeles", "서부"]];
+const EX = { "Asia/Seoul": "", "America/New_York": " (뉴욕, 보스턴)", "America/Chicago": " (시카고, 텍사스)", "America/Los_Angeles": " (LA, 시애틀)" };
+const fmts = {};
+function at(ms, tz) {
+  const f = fmts[tz] ||= new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+  const p = {}; for (const x of f.formatToParts(ms)) p[x.type] = +x.value;
+  return { y: p.year, m: p.month, d: p.day, h: p.hour, min: p.minute, w: new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(), key: Date.UTC(p.year, p.month - 1, p.day) / 864e5 };
+}
+const offset = (ms, tz) => { const a = at(ms, tz); return (a.key * 24 + a.h) * 60 + a.min - Math.floor(ms / 60e3); };
+const hourText = h => h === 0 ? "0시" : h === 12 ? "낮 12시" : (h < 12 ? "오전 " : "오후 ") + (h % 12 || 12) + "시";
+const dayText = a => `${a.m}/${a.d}(${DOW[a.w]})`;
+const when = (s, tz) => { const a = at(s * HOUR, tz); return `${dayText(a)} ${hourText(a.h)}`; };
+function range(s, e, tz) {
+  if (e - s === 1) return when(s, tz);
+  const a = at(s * HOUR, tz), b = at(e * HOUR, tz);
+  const next = b.key !== a.key && b.h !== 0;
+  return `${when(s, tz)} ~ ${next ? dayText(b) + " " : ""}${b.h === 0 ? "자정" : hourText(b.h)}`;
+}
+const zoneName = tz => (ZONES.find(z => z[0] === tz) || [0, tz.split("/").pop().replace(/_/g, " ")])[1];
+
+const zoneOptions = ZONES.map(z => z[0]);
+let tz = (() => {
+  let dev; try { dev = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+  if (!dev) return "Asia/Seoul";
+  const same = zoneOptions.find(z => [FIRST, LAST].every(s => offset(s * HOUR, z) === offset(s * HOUR, dev)));
+  if (same) return same;
+  if (offset(FIRST * HOUR, dev) % 60) return "Asia/Seoul";
+  zoneOptions.push(dev); return dev;
+})();
+
+/* ---------- 저장소 ---------- */
+const mem = {};
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch {} } };
+const KEY = "meet:" + M.id;
+let people = [], loaded = false, store;
+
+function note(text, err) { $("note").textContent = text || ""; $("note").hidden = !text; $("note").classList.toggle("err", !!err); }
+
+async function openStore() {
+  if (!live) {
+    const read = () => { try { return JSON.parse(ls.get(KEY + ":demo")) || {}; } catch { return {}; } };
+    const push = () => got(Object.entries(read()).map(([id, r]) => ({ id, ...r })));
+    store = { async save(id, r) { const all = read(); all[id] = r; ls.set(KEY + ":demo", JSON.stringify(all)); push(); } };
+    note(configBroken ? "config.js를 읽지 못했어요. 파일이 같은 곳에 있는지, 따옴표나 쉼표가 빠지지 않았는지 봐주세요." : "연습 모드예요. 지금은 이 기기에만 저장되고, config.js에 Firebase 값을 넣으면 친구들과 취합돼요.", configBroken);
+    push(); return;
+  }
+  const slow = setTimeout(() => note("응답을 불러오지 못하고 있어요. 인터넷 연결을 확인해 주세요.", true), 10000);
+  try {
+    const [{ initializeApp }, fs] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js")]);
+    const db = fs.getFirestore(initializeApp(cfg));
+    if (window.__emulator) fs.connectFirestoreEmulator(db, "127.0.0.1", window.__emulator);
+    const col = fs.collection(db, "polls", M.id, "responses");
+    store = { save: (id, r) => Promise.race([
+      fs.setDoc(fs.doc(col, id), { ...r, updatedAt: fs.serverTimestamp() }),
+      new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 12000))
+    ]) };
+    fs.onSnapshot(col, snap => {
+      if (snap.metadata.fromCache && snap.empty) return;
+      clearTimeout(slow); note("");
+      got(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }, e => { clearTimeout(slow); fail(e); });
+  } catch (e) { clearTimeout(slow); fail(e); }
+}
+function fail(e) {
+  console.error(e);
+  note(e.code === "permission-denied" ? "저장소가 접근을 막고 있어요. 모임을 만든 사람에게 Firestore 규칙을 확인해 달라고 해주세요." : "응답을 불러오지 못했어요. 새로고침해 주세요.", true);
+}
+function got(list) {
+  people = list.filter(p => typeof p.name === "string" && Array.isArray(p.slots)).map(p => ({ ...p, set: new Set(p.slots) })).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const first = !loaded; loaded = true;
+  if (first) { const mine = people.find(p => p.id === ls.get(KEY + ":me")); if (mine) enter(mine); }
+  $("joinBtn").disabled = false;
+  render();
+}
+
+/* ---------- 상태 ---------- */
+let me = null, picked = new Set(), dirty = false, saving = false, tab = "mine", week = 0, open = null;
+
+function enter(p) {
+  me = { id: p.id, name: p.name }; picked = new Set(p.slots || []); dirty = false;
+  if (zoneOptions.includes(p.tz)) tz = p.tz;
+  $("tz").value = tz; ls.set(KEY + ":me", p.id); $("dup").hidden = true; week = 0;
+}
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, "0")).join("");
+
+$("joinForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("name").value.trim(); if (!name || !loaded) return;
+  const old = people.find(p => p.name === name);
+  if (!old) { enter({ id: newId(), name, slots: [] }); tab = "mine"; render(); return; }
+  const box = $("dup"); box.replaceChildren(el("p", "", `${name} 이름으로 저장된 응답이 있어요. 본인이면 이어서 고치고, 아니면 다른 이름을 써주세요.`));
+  const b = el("button", "btn", "내 응답 이어서 고치기"); b.type = "button"; b.style.marginTop = "8px";
+  b.onclick = () => { enter(old); tab = "mine"; render(); };
+  box.append(b); box.hidden = false;
+};
+$("name").oninput = () => $("dup").hidden = true;
+$("rename").onclick = () => {
+  if (dirty && !confirm("저장하지 않은 선택이 있어요. 그래도 나갈까요?")) return;
+  me = null; picked = new Set(); dirty = false; $("name").value = ""; render(); $("name").focus();
+};
+$("tabMine").onclick = () => { tab = "mine"; render(); };
+$("tabAll").onclick = () => { tab = "all"; render(); };
+document.querySelector(".tabs").onkeydown = e => { if (/Arrow(Left|Right)/.test(e.key)) { tab = tab === "mine" ? "all" : "mine"; render(); $(tab === "mine" ? "tabMine" : "tabAll").focus(); } };
+$("tz").onchange = () => { tz = $("tz").value; if (me && people.some(p => p.id === me.id)) dirty = true; render(); };
+document.querySelectorAll("[data-week]").forEach(b => b.onclick = () => { week += +b.dataset.week; render(); });
+window.addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+
+/* ---------- 표 ---------- */
+let pages = [], cells = new Map(), layoutKey = "";
+function layout() {
+  const k = tz + nowSlot(); if (k === layoutKey) return; layoutKey = k;
+  const days = new Map();
+  for (let s = FIRST; s < LAST; s++) {
+    const a = at(s * HOUR, tz);
+    if (!days.has(a.key)) days.set(a.key, { ...a, slots: {} });
+    if (a.h in days.get(a.key).slots === false) days.get(a.key).slots[a.h] = s;
+  }
+  const list = [...days.values()].filter(d => Object.values(d.slots).some(usable));
+  pages = []; for (let i = 0; i < list.length; i += 7) pages.push(list.slice(i, i + 7));
+}
+function drawGrid(root, make) {
+  const frag = document.createDocumentFragment(), page = pages[week] || [];
+  const pickable = root.id === "gridMine";
+  frag.append(el("span", "head"));
+  for (let c = 0; c < 7; c++) {
+    const d = page[c]; if (!d) { frag.append(el("span", "head")); continue; }
+    const b = el(pickable ? "button" : "span", "head" + (d.w === 0 ? " sun" : d.w === 6 ? " sat" : ""));
+    b.style.textAlign = "center"; b.append(el("b", "", `${d.m}/${d.d}`), DOW[d.w]);
+    if (pickable) { b.dataset.col = c; b.setAttribute("aria-label", `${dayText(d)} 하루 전체`); }
+    frag.append(b);
+  }
+  for (let h = 0; h < 24; h++) {
+    const lab = el(pickable ? "button" : "span", "hour", h % 12 === 0 ? (h ? "낮 12" : "0시") : h < 12 ? `오전 ${h}` : `오후 ${h - 12}`);
+    lab.style.lineHeight = "36px"; lab.style.fontSize = "11px"; lab.style.paddingRight = "3px";
+    if (pickable) { lab.dataset.rowall = h; lab.setAttribute("aria-label", `${hourText(h)} 이번 화면 전체`); }
+    frag.append(lab);
+    for (let c = 0; c < 7; c++) {
+      const s = page[c]?.slots[h], b = el("button", "cell" + (h < 7 ? " night" : ""));
+      if (s === undefined || !usable(s)) { b.disabled = true; b.tabIndex = -1; }
+      else { b.dataset.s = s; b.dataset.r = h; b.dataset.c = c; make(b, s, `${dayText(page[c])} ${hourText(h)}`); }
+      frag.append(b);
+    }
+  }
+  root.replaceChildren(frag);
+}
+function paintMine() {
+  $("gridMine").querySelectorAll("[data-s]").forEach(b => { const on = picked.has(+b.dataset.s); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  const n = [...picked].filter(usable).length, saved = me && people.some(p => p.id === me.id);
+  $("count").textContent = saving ? "저장하는 중" : dirty ? `${n}칸 선택, 아직 저장 전` : saved ? `${n}칸 저장됨` : n ? `${n}칸 선택` : "되는 시간을 골라주세요";
+  $("save").disabled = saving || !dirty;
+}
+function change(slots, on) { for (const s of slots) if (usable(s)) on ? picked.add(s) : picked.delete(s); dirty = true; paintMine(); }
+
+/* 마우스는 바로 끌기, 손가락은 꾹 눌렀다가 끌기 (그냥 밀면 화면 스크롤) */
+const G = $("gridMine"); let drag = null, skipClick = false, hold = 0, tStart = null;
+const cellAt = (x, y) => document.elementFromPoint(x, y)?.closest("#gridMine [data-s]");
+function dragStart(c) { drag = { r: +c.dataset.r, c: +c.dataset.c, on: !picked.has(+c.dataset.s), base: new Set(picked) }; dragTo(c); }
+function dragTo(c) {
+  if (!c || !drag) return;
+  const [r1, r2] = [drag.r, +c.dataset.r].sort((a, b) => a - b), [c1, c2] = [drag.c, +c.dataset.c].sort((a, b) => a - b);
+  picked = new Set(drag.base); const list = [];
+  for (let c = c1; c <= c2; c++) for (let r = r1; r <= r2; r++) { const s = pages[week][c].slots[r]; if (s !== undefined) list.push(s); }
+  change(list, drag.on);
+}
+G.addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.button) return; const c = e.target.closest("[data-s]"); if (c) { skipClick = true; dragStart(c); } });
+window.addEventListener("pointermove", e => { if (drag && e.pointerType !== "touch") dragTo(cellAt(e.clientX, e.clientY)); });
+window.addEventListener("pointerup", e => { if (e.pointerType !== "touch") { drag = null; setTimeout(() => skipClick = false); } });
+G.addEventListener("touchstart", e => {
+  clearTimeout(hold); if (e.touches.length > 1) { drag = null; return; }
+  const c = e.target.closest("[data-s]"), t = e.touches[0]; if (!c) return;
+  tStart = [t.clientX, t.clientY]; hold = setTimeout(() => { navigator.vibrate?.(15); dragStart(c); }, 260);
+}, { passive: true });
+G.addEventListener("touchmove", e => {
+  const t = e.touches[0];
+  if (drag) { if (e.cancelable) e.preventDefault(); dragTo(cellAt(t.clientX, t.clientY)); }
+  else if (tStart && Math.hypot(t.clientX - tStart[0], t.clientY - tStart[1]) > 8) clearTimeout(hold);
+}, { passive: false });
+G.addEventListener("touchend", e => { clearTimeout(hold); if (drag) { drag = null; if (e.cancelable) e.preventDefault(); } });
+G.addEventListener("touchcancel", () => { clearTimeout(hold); drag = null; });
+G.addEventListener("contextmenu", e => e.preventDefault());
+G.addEventListener("click", e => {
+  if (skipClick && e.detail) return;
+  const c = e.target.closest("[data-s]"), line = e.target.closest("[data-col],[data-rowall]");
+  if (c) change([+c.dataset.s], !picked.has(+c.dataset.s));
+  else if (line) {
+    const list = ("col" in line.dataset ? Object.values(pages[week][+line.dataset.col].slots) : pages[week].map(d => d.slots[+line.dataset.rowall])).filter(s => s !== undefined && usable(s));
+    if (list.length) change(list, !list.every(s => picked.has(s)));
+  }
+});
+$("repeat").onclick = () => {
+  const src = pages[week].flatMap(d => Object.values(d.slots)).filter(s => picked.has(s) && usable(s)), add = [];
+  for (const s of src) for (let t = s + 168; t < LAST; t += 168) add.push(t);
+  if (add.length) change(add, true);
+};
+$("save").onclick = async () => {
+  if (!store) return;
+  const snap = [...picked].sort((a, b) => a - b); saving = true; dirty = false; paintMine();
+  try { await store.save(me.id, { name: me.name, tz, slots: snap }); note(live ? "저장했어요. 이 링크로 다시 들어오면 고칠 수 있어요." : $("note").textContent); }
+  catch (e) { console.error(e); dirty = true; note("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.", true); }
+  saving = false; render();
+};
+
+/* ---------- 취합 ---------- */
+const can = s => people.filter(p => p.set.has(s));
+function heat(n) { const t = people.length ? n / people.length : 0; return `color-mix(in srgb, #ff9d00 ${Math.round(12 + 88 * t ** 1.5)}%, #fff)`; }
+function ranking() {
+  const runs = []; let cur = null;
+  for (let s = Math.max(FIRST, nowSlot()); s < LAST; s++) {
+    const w = can(s), k = w.map(p => p.id).join();
+    if (cur && cur.k === k) { cur.e = s + 1; continue; }
+    cur = { k, s, e: s + 1, n: w.length }; if (w.length) runs.push(cur);
+  }
+  const best = Math.max(0, ...runs.map(r => r.n));
+  return runs.filter(r => r.n > 1 || best < 2).sort((a, b) => b.n - a.n || a.s - b.s).slice(0, 5);
+}
+function zoneRows(s, e) {
+  const g = el("span", "zones");
+  ZONES.forEach(([z, n], i) => g.append(el("span", i ? "" : "kr", n), el("span", i ? "" : "kr", range(s, e, z))));
+  return g;
+}
+function drawAll() {
+  $("people").textContent = !loaded ? "응답을 불러오는 중이에요." : people.length ? `${people.length}명이 답했어요: ${people.map(p => p.name).join(", ")}` : "아직 답한 사람이 없어요. 링크를 친구들에게 보내주세요.";
+  const top = ranking(); $("rankCard").hidden = !top.length;
+  $("rank").replaceChildren(...top.map(r => {
+    const li = el("li"), b = el("button"); b.append(el("span", "badge", `${r.n}/${people.length}명`), zoneRows(r.s, r.e));
+    b.onclick = () => show(r.s, true); li.append(b); return li;
+  }));
+  drawGrid($("gridAll"), (b, s, label) => {
+    const n = can(s).length; if (n) { b.textContent = n; b.style.background = heat(n); }
+    b.classList.toggle("sel", s === open); b.setAttribute("aria-label", `${label}, ${n}명 가능`); b.onclick = () => show(s, true);
+  });
+  drawDetail();
+}
+function show(s, scroll) {
+  open = s; const i = pages.findIndex(p => p.some(d => Object.values(d.slots).includes(s))); if (i >= 0) week = i;
+  render(); if (scroll) { $("detail").focus({ preventScroll: true }); $("detail").scrollIntoView({ block: "start" }); }
+}
+function drawDetail() {
+  const box = $("detail"); box.hidden = open === null; if (open === null) return;
+  const s = open, yes = can(s), no = people.filter(p => !p.set.has(s));
+  const names = l => l.map(p => { const a = at(s * HOUR, zoneOptions.includes(p.tz) ? p.tz : "Asia/Seoul"); return `${p.name} (${zoneName(p.tz || "Asia/Seoul")} ${hourText(a.h)})`; }).join(", ") || "없음";
+  const dl = el("dl", "who"); dl.append(el("dt", "", `되는 사람 ${yes.length}명`), el("dd", "", names(yes)), el("dt", "", `안 되는 사람 ${no.length}명`), el("dd", "", names(no)));
+  const row = el("div", "row"), copy = el("button", "btn main", "카톡 문구 복사"), close = el("button", "btn", "닫기");
+  copy.onclick = async () => {
+    const text = `우리 이때 보자!\n\n${ZONES.map(([z, n]) => `${n} ${when(s, z)}`).join("\n")}`;
+    let ok = true; try { await navigator.clipboard.writeText(text); } catch { const t = el("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove(); }
+    copy.textContent = ok ? "복사했어요" : "복사하지 못했어요"; setTimeout(() => copy.textContent = "카톡 문구 복사", 2000);
+  };
+  close.onclick = () => { open = null; render(); };
+  row.append(copy, close); box.replaceChildren(el("h2", "", "이 시간은 어때요?"), zoneRows(s, s + 1), dl, row);
+}
+
+/* ---------- 화면 ---------- */
+function clocks() {
+  $("clocks").replaceChildren(...ZONES.map(([z, n]) => { const a = at(Date.now(), z), c = el("div", "clock" + (a.h < 7 || a.h >= 19 ? " dark" : "")); c.append(el("span", "", `${n} ${a.m}/${a.d}`), el("b", "", `${a.h < 12 ? "오전" : "오후"} ${a.h % 12 || 12}:${String(a.min).padStart(2, "0")}`)); return c; }));
+}
+function render() {
+  if (drag) return;
+  layout(); week = Math.max(0, Math.min(week, pages.length - 1));
+  const mine = tab === "mine";
+  $("join").hidden = !mine || !!me; $("mine").hidden = !mine || !me; $("all").hidden = mine; $("bar").hidden = !mine || !me;
+  $("tzField").hidden = mine && !me;
+  $("tabMine").setAttribute("aria-selected", mine); $("tabAll").setAttribute("aria-selected", !mine);
+  $("tabMine").tabIndex = mine ? 0 : -1; $("tabAll").tabIndex = mine ? -1 : 0;
+  const p = pages[week];
+  document.querySelectorAll(".weeklabel").forEach(b => b.textContent = p ? `${dayText(p[0])} ~ ${dayText(p.at(-1))}` : "고를 수 있는 날짜가 지났어요");
+  document.querySelectorAll("[data-week]").forEach(b => b.disabled = +b.dataset.week < 0 ? week === 0 : week >= pages.length - 1);
+  if (mine && me) {
+    $("hello").textContent = `${me.name}, 언제 돼요?`; $("repeat").hidden = week >= pages.length - 1;
+    const key = layoutKey + "|" + week; if (G.dataset.key !== key) { drawGrid(G, (b, s, label) => b.setAttribute("aria-label", label)); G.dataset.key = key; }
+    paintMine();
+  }
+  if (!mine) drawAll();
+}
+$("title").textContent = document.title = M.title;
+$("tz").replaceChildren(...zoneOptions.map(z => { const o = el("option", "", zoneName(z) + (EX[z] ?? "") + " 시간"); o.value = z; return o; })); $("tz").value = tz;
+$("joinBtn").disabled = true;
+clocks(); setInterval(clocks, 15000); render(); openStore();
+</script>
+</body>
+</html>
